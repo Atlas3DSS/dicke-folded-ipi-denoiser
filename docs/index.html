@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dicke (1946) Lock-In + Folded-IPI Noise Extractor — Inline Audio Proof</title>
+<style>
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#f8f6f0; color:#1a1e26; line-height:1.5; }
+  header { background:#1e2430; color:#f8f6f0; padding:26px 24px; }
+  header h1 { margin:0 0 6px; font-size:1.6rem; }
+  header p { margin:0; color:#cbd2dd; max-width:960px; font-size:0.95rem; }
+  main { max-width:1180px; margin:24px auto; padding:0 20px 54px; }
+  img { width:100%; border-radius:10px; border:1px solid #d8d4ca; background:#fff; }
+  h2 { margin:28px 0 12px; border-bottom:2px solid #d8d4ca; padding-bottom:6px; font-size:1.25rem; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; }
+  .card { background:#fff; border:1px solid #d8d4ca; border-radius:10px; padding:16px; }
+  .card h3 { margin:0 0 6px; font-size:1.02rem; }
+  .lbl { font-size:0.82rem; font-weight:700; margin:8px 0 4px; color:#5b6370; }
+  .good { color:#188e80; }
+  .bad { color:#c43a30; }
+  audio { width:100%; height:38px; }
+  footer { margin-top:32px; color:#5b6370; font-size:0.85rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Dicke (1946) Lock-In + Sperm Whale Folded-IPI Coherent Extractor</h1>
+  <p>Hearing structure pulled straight out of -12 dB noise with LESS distortion: comparing buried noisy input, naive clipped linear amplification, and local-chart Dicke + Folded-IPI coherent reflection (bit-exact Toggle-OFF = 0.0).</p>
+</header>
+<main>
+  <h2>1. Four-Panel S=0 Benchmark (DFI-T1 through DFI-T5)</h2>
+  <img src="dicke_folded_ipi_proof.png" alt="Dicke Lock-In + Folded-IPI benchmark results">
+
+  <h2>2. Listen Inline: Buried in -12 dB Noise vs Extracted</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>DFI-T1: Sperm Whale 1+1+3 Coda (IPI = 3.6 ms, -12 dB Ocean Noise)</h3>
+      <div class="lbl">1. Buried in -12 dB Noise (SI-SNR -12.0 dB)</div>
+      <audio controls preload="metadata" src="audio/01_whale_buried_minus12dB_noisy.wav"></audio>
+      <div class="lbl bad">2. Naive Linear Boost (Clipped, SI-SNR -15.9 dB)</div>
+      <audio controls preload="metadata" src="audio/02_whale_linear_boost_clipped.wav"></audio>
+      <div class="lbl good">3. Dicke Lock-In + Folded-IPI Extracted (+14+ dB gain)</div>
+      <audio controls preload="metadata" src="audio/03_whale_dicke_folded_ipi_extracted.wav"></audio>
+    </div>
+
+    <div class="card">
+      <h3>DFI-T2: <em>Myrmica</em> Queen Stridulation (816 Hz, -12 dB Soil Noise)</h3>
+      <div class="lbl">1. Buried in -12 dB Soil Noise (SI-SNR -12.1 dB)</div>
+      <audio controls preload="metadata" src="audio/04_ant_queen_buried_minus12dB_noisy.wav"></audio>
+      <div class="lbl good">2. Dicke Local Queen Fovea Extracted (+21+ dB gain, r~0.95)</div>
+      <audio controls preload="metadata" src="audio/05_ant_queen_dicke_local_fovea_extracted.wav"></audio>
+    </div>
+
+    <div class="card">
+      <h3>DFI-T3: Consented-Voice Formant Phrase (F0 = 128 Hz, -10 dB Noise)</h3>
+      <div class="lbl">1. Buried in -10 dB Noise (SI-SNR -10.0 dB)</div>
+      <audio controls preload="metadata" src="audio/06_voice_buried_minus10dB_noisy.wav"></audio>
+      <div class="lbl good">2. Dicke + Folded Pitch Period Extracted (+16 dB gain)</div>
+      <audio controls preload="metadata" src="audio/07_voice_dicke_folded_pitch_extracted.wav"></audio>
+    </div>
+  </div>
+  <footer>Repository: <a href="https://github.com/Atlas3DSS/dicke-folded-ipi-denoiser">Atlas3DSS/dicke-folded-ipi-denoiser</a> &middot; <code>certifies_zero_unknowns = false</code></footer>
+</main>
+</body>
+</html>

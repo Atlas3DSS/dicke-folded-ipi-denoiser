@@ -1,0 +1,114 @@
+{
+  "schema_version": "dicke_folded_ipi_denoiser/v1",
+  "certifies_zero_unknowns": false,
+  "seed": 20261222,
+  "DFI_T1_whale_minus12dB": {
+    "noisy_input": {
+      "si_snr_db": -11.98,
+      "corr_with_clean": 0.2443,
+      "distortion_ratio": 0.9403
+    },
+    "linear_clipped_boost": {
+      "si_snr_db": -15.92,
+      "corr_with_clean": 0.158,
+      "distortion_ratio": 0.9751
+    },
+    "universal_broadband_gate": {
+      "si_snr_db": -4.93,
+      "corr_with_clean": 0.4933,
+      "distortion_ratio": 0.7567
+    },
+    "dicke_folded_ipi": {
+      "si_snr_db": 2.48,
+      "corr_with_clean": 0.7993,
+      "distortion_ratio": 0.3612,
+      "toggle_off": 0.0,
+      "strength": 1.0,
+      "fovea_hz": 2800.0,
+      "ipi_lag_ms": 3.6,
+      "dicke_mean_gate": 0.1043,
+      "dicke_max_gate": 0.9716,
+      "dicke_excess_ratio": 3.4912
+    }
+  },
+  "DFI_T2_ant_queen_minus12dB": {
+    "noisy_input": {
+      "si_snr_db": -12.05,
+      "corr_with_clean": 0.2424,
+      "distortion_ratio": 0.9412
+    },
+    "linear_clipped_boost": {
+      "si_snr_db": -13.85,
+      "corr_with_clean": 0.1989,
+      "distortion_ratio": 0.9604
+    },
+    "universal_broadband_gate": {
+      "si_snr_db": 0.79,
+      "corr_with_clean": 0.7383,
+      "distortion_ratio": 0.4549
+    },
+    "dicke_local_queen_fovea": {
+      "si_snr_db": 9.23,
+      "corr_with_clean": 0.9451,
+      "distortion_ratio": 0.1067,
+      "toggle_off": 0.0,
+      "strength": 1.0,
+      "fovea_hz": 816.0,
+      "ipi_lag_ms": 68.0,
+      "dicke_mean_gate": 0.3538,
+      "dicke_max_gate": 0.9814,
+      "dicke_excess_ratio": 14.4024
+    },
+    "dicke_mismatched_worker_band_ctrl": {
+      "si_snr_db": -8.56,
+      "corr_with_clean": 0.3498,
+      "distortion_ratio": 0.8777,
+      "toggle_off": 0.0,
+      "strength": 1.0,
+      "fovea_hz": 1930.0,
+      "ipi_lag_ms": 68.0,
+      "dicke_mean_gate": 0.0226,
+      "dicke_max_gate": 0.3524,
+      "dicke_excess_ratio": 1.004
+    }
+  },
+  "DFI_T3_voice_minus10dB": {
+    "noisy_input": {
+      "si_snr_db": -10.03,
+      "corr_with_clean": 0.3007,
+      "distortion_ratio": 0.9096
+    },
+    "linear_clipped_boost": {
+      "si_snr_db": -11.86,
+      "corr_with_clean": 0.2473,
+      "distortion_ratio": 0.9388
+    },
+    "universal_broadband_gate": {
+      "si_snr_db": 3.35,
+      "corr_with_clean": 0.8269,
+      "distortion_ratio": 0.3162
+    },
+    "dicke_folded_pitch": {
+      "si_snr_db": 5.13,
+      "corr_with_clean": 0.8748,
+      "distortion_ratio": 0.2347,
+      "toggle_off": 0.0,
+      "strength": 1.0,
+      "fovea_hz": 512.0,
+      "ipi_lag_ms": 7.812,
+      "dicke_mean_gate": 0.191,
+      "dicke_max_gate": 0.6449,
+      "dicke_excess_ratio": 1.4118
+    }
+  },
+  "DFI_T4_toggle_off": {
+    "toggle_off_max_abs_diff": 0.0,
+    "toggle_off_exact": true
+  },
+  "DFI_T5_pure_noise_null": {
+    "pure_noise_output_rms_ratio": 0.0075,
+    "dicke_mean_gate_on_pure_noise": 0.0535,
+    "dicke_excess_ratio_on_pure_noise": 1.0383,
+    "zero_hallucination_pass": true
+  }
+}
