@@ -241,7 +241,7 @@ def render_proof_png(res: Dict[str, object]) -> None:
     draw.rounded_rectangle([x0, y0, x1, y1], radius=10, fill=CARD, outline=BORDER, width=2)
     draw.text((x0 + 18, y0 + 12), "A. Scale-Invariant SNR Recovery (dB — Higher is Cleaner)", font=fp, fill=INK)
     px0, py0, px1, py1 = x0 + 58, y0 + 58, x1 - 24, y1 - 82
-    ymin, ymax = -16.0, 12.0
+    ymin, ymax = -19.5, 12.0
     def myA(v):
         return py1 - ((v - ymin) / (ymax - ymin)) * (py1 - py0)
     for tk in [-15, -10, -5, 0, 5, 10]:
@@ -292,7 +292,7 @@ def render_proof_png(res: Dict[str, object]) -> None:
             draw.rectangle([cx + dx - 13, py1 - bh, cx + dx + 13, py1], fill=col, outline=INK, width=1)
             cen(cx + dx, py1 - bh - 15, f"{val:.2f}", fsm, col)
         cen(cx, py1 + 10, lb, fl, INK)
-    draw.text((x0 + 24, y1 - 30), "Linear boost clips loudly (corr ~0.24-0.30); Dicke + Folded-IPI restores 0.72-0.88 clean correlation!", font=fsm, fill=MUTED)
+    draw.text((x0 + 24, y1 - 30), "Linear boost clips loudly (corr ~0.16-0.25); Dicke + Folded-IPI restores 0.80-0.95 clean correlation!", font=fsm, fill=MUTED)
 
     # Panel C: Local Chart vs Mismatched Band Control (DFI-T2)
     x0, y0, x1, y1 = boxes[2]
