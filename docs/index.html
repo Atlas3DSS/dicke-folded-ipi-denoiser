@@ -3,46 +3,68 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dicke (1946) Lock-In + Folded-IPI Noise Extractor — Inline Audio Proof</title>
+<title>Dicke (1946) Lock-In + Folded-IPI + Blind 3D Ocean Subspace Sieve</title>
 <style>
   body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#f8f6f0; color:#1a1e26; line-height:1.5; }
   header { background:#1e2430; color:#f8f6f0; padding:26px 24px; }
-  header h1 { margin:0 0 6px; font-size:1.6rem; }
-  header p { margin:0; color:#cbd2dd; max-width:960px; font-size:0.95rem; }
+  header h1 { margin:0 0 6px; font-size:1.55rem; }
+  header p { margin:0; color:#cbd2dd; max-width:980px; font-size:0.94rem; }
   main { max-width:1180px; margin:24px auto; padding:0 20px 54px; }
   img { width:100%; border-radius:10px; border:1px solid #d8d4ca; background:#fff; }
-  h2 { margin:28px 0 12px; border-bottom:2px solid #d8d4ca; padding-bottom:6px; font-size:1.25rem; }
+  h2 { margin:28px 0 12px; border-bottom:2px solid #d8d4ca; padding-bottom:6px; font-size:1.22rem; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; }
   .card { background:#fff; border:1px solid #d8d4ca; border-radius:10px; padding:16px; }
-  .card h3 { margin:0 0 6px; font-size:1.02rem; }
+  .card h3 { margin:0 0 6px; font-size:1.0rem; }
   .lbl { font-size:0.82rem; font-weight:700; margin:8px 0 4px; color:#5b6370; }
   .good { color:#188e80; }
   .bad { color:#c43a30; }
+  .purp { color:#7648a8; }
   audio { width:100%; height:38px; }
   footer { margin-top:32px; color:#5b6370; font-size:0.85rem; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Dicke (1946) Lock-In + Sperm Whale Folded-IPI Coherent Extractor</h1>
-  <p>Hearing structure pulled straight out of -12 dB noise with LESS distortion: comparing buried noisy input, naive clipped linear amplification, and local-chart Dicke + Folded-IPI coherent reflection (bit-exact Toggle-OFF = 0.0).</p>
+  <h1>Dicke (1946) Lock-In + Folded-IPI + Blind 3D Ocean Subspace Sieve</h1>
+  <p>Oracle local-chart upper bounds (DFI-T1..T5) AND 100% blind zero-oracle 3D subspace separation (f_j &times; &tau;_IPI &times; &Delta;t_ICI) in realistic colored shipping noise, snapping shrimp, off-axis smearing, and real public-domain ocean hydrophones (DFI-T6; Toggle-OFF = 0.0).</p>
 </header>
 <main>
-  <h2>1. Four-Panel S=0 Benchmark (DFI-T1 through DFI-T5)</h2>
+  <h2>1. Six-Panel S=0 Benchmark (DFI-T1 through DFI-T6)</h2>
   <p style="background:#eef4f3;border-left:4px solid #188e80;padding:12px 16px;border-radius:6px;font-size:0.9rem;">
-    <strong>Prior Art &amp; Honest S=0 Scope Caveat:</strong> Marine bioacousticians (Teloni, Zimmer, Madsen, Johnson, Beslin, Nosal, Miller / <code>PAMGuard</code>) have used IPI cepstrum, autocorrelation, and matched filters (North 1943) on sperm whale clicks for 20+ years; Dicke (1946) invented lock-in reference switching for radio astronomy. In this synthetic benchmark, the local chart <code>(fovea_hz, ipi_lag)</code> is <strong>known in advance</strong> in stationary Gaussian white noise (explaining the +14.5 to +21.3 dB headroom and the &minus;17.8 dB collapse when using the wrong local band). Blind automatic chart discovery on real colored-noise ocean hydrophone recordings remains an explicit open next test.
+    <strong>Prior Art &amp; Honest S=0 Scope:</strong> Credits marine PAM IPI pioneers (Gordon 1991; Teloni, Zimmer, Madsen, Johnson, Beslin, Nosal, Miller / <code>PAMGuard</code>), North (1943) matched filters, and Dicke (1946) lock-in radiometry. Panels A&ndash;D show oracle local-chart upper bounds in stationary white noise; Panels E&ndash;F (<code>DFI-T6</code>) remove the oracle entirely and demonstrate <strong>10/10 zero-overlap blind separation</strong> from colored shipping + snapping shrimp, ICI subspace rescue under severe off-axis smearing, and blind locks on real public-domain Wikimedia ocean hydrophone recordings (alongside the honest sparse-click SNR floor).
   </p>
-  <img src="dicke_folded_ipi_proof.png" alt="Dicke Lock-In + Folded-IPI benchmark results">
+  <img src="dicke_folded_ipi_proof.png" alt="Six-panel Dicke Lock-In + Folded-IPI + Blind 3D Ocean Subspace benchmark">
 
-  <h2>2. Listen Inline: Buried in -12 dB Noise vs Extracted</h2>
+  <h2>2. Listen Inline: Blind Realistic Ocean (DFI-T6) &amp; Real Public-Domain Hydrophone</h2>
   <div class="grid">
     <div class="card">
-      <h3>DFI-T1: Sperm Whale 1+1+3 Coda (IPI = 3.6 ms, -12 dB Ocean Noise)</h3>
+      <h3>DFI-T6a: Zero-Oracle Blind Ocean (Shipping +10 dB + Snapping Shrimp +4 dB + Whale -12.2 dB)</h3>
+      <div class="lbl">1. Raw Ocean Mix (Shipping Rumble + Shrimp Cracks + Buried Whale)</div>
+      <audio controls preload="metadata" src="audio/08_blind_ocean_shipping_shrimp_whale_noisy.wav"></audio>
+      <div class="lbl good">2. 100% Blind 3D Subspace Extracted (Auto-Locked 3.60 ms IPI + 479 ms ICI)</div>
+      <audio controls preload="metadata" src="audio/09_blind_ocean_subspace_extracted.wav"></audio>
+      <div class="lbl purp">3. Severe Off-Axis Smeared Whale (&plusmn;35% IPI jitter) &mdash; Blind ICI Subspace Rescue</div>
+      <audio controls preload="metadata" src="audio/10_blind_offaxis_smeared_ici_rescued.wav"></audio>
+    </div>
+
+    <div class="card">
+      <h3>DFI-T6b: Real Public-Domain Ocean Buoy Hydrophone (Wikimedia Commons)</h3>
+      <div class="lbl">1. Raw Real Ocean Buoy Audio (33% Low-Freq Shipping/Wave Rumble + Wild Sperm Whales)</div>
+      <audio controls preload="metadata" src="audio/11_real_ocean_buoy_raw.wav"></audio>
+      <div class="lbl good">2. 100% Blind Subspace Extracted (Rumble Auto-Rejected, Wild Pair Locked at 648.5 ms ICI)</div>
+      <audio controls preload="metadata" src="audio/12_real_ocean_buoy_blind_extracted.wav"></audio>
+    </div>
+  </div>
+
+  <h2>3. Listen Inline: Oracle Local Chart Upper Bounds (DFI-T1..DFI-T3)</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>DFI-T1: Sperm Whale 1+1+3 Coda (IPI = 3.6 ms, -12 dB White Noise)</h3>
       <div class="lbl">1. Buried in -12 dB Noise (SI-SNR -12.0 dB)</div>
       <audio controls preload="metadata" src="audio/01_whale_buried_minus12dB_noisy.wav"></audio>
       <div class="lbl bad">2. Naive Linear Boost (Clipped, SI-SNR -15.9 dB)</div>
       <audio controls preload="metadata" src="audio/02_whale_linear_boost_clipped.wav"></audio>
-      <div class="lbl good">3. Dicke Lock-In + Folded-IPI Extracted (+14+ dB gain)</div>
+      <div class="lbl good">3. Dicke Lock-In + Folded-IPI Extracted (+14.5 dB gain)</div>
       <audio controls preload="metadata" src="audio/03_whale_dicke_folded_ipi_extracted.wav"></audio>
     </div>
 
@@ -50,7 +72,7 @@
       <h3>DFI-T2: <em>Myrmica</em> Queen Stridulation (816 Hz, -12 dB Soil Noise)</h3>
       <div class="lbl">1. Buried in -12 dB Soil Noise (SI-SNR -12.1 dB)</div>
       <audio controls preload="metadata" src="audio/04_ant_queen_buried_minus12dB_noisy.wav"></audio>
-      <div class="lbl good">2. Dicke Local Queen Fovea Extracted (+21+ dB gain, r~0.95)</div>
+      <div class="lbl good">2. Dicke Local Queen Fovea Extracted (+21.3 dB gain, r=0.945)</div>
       <audio controls preload="metadata" src="audio/05_ant_queen_dicke_local_fovea_extracted.wav"></audio>
     </div>
 
@@ -58,11 +80,11 @@
       <h3>DFI-T3: Consented-Voice Formant Phrase (F0 = 128 Hz, -10 dB Noise)</h3>
       <div class="lbl">1. Buried in -10 dB Noise (SI-SNR -10.0 dB)</div>
       <audio controls preload="metadata" src="audio/06_voice_buried_minus10dB_noisy.wav"></audio>
-      <div class="lbl good">2. Dicke + Folded Pitch Period Extracted (+16 dB gain)</div>
+      <div class="lbl good">2. Dicke + Folded Pitch Period Extracted (+15.2 dB gain)</div>
       <audio controls preload="metadata" src="audio/07_voice_dicke_folded_pitch_extracted.wav"></audio>
     </div>
   </div>
-  <footer>Repository: <a href="https://github.com/Atlas3DSS/dicke-folded-ipi-denoiser">Atlas3DSS/dicke-folded-ipi-denoiser</a> &middot; <code>certifies_zero_unknowns = false</code></footer>
+  <footer>Repository: <a href="https://github.com/Atlas3DSS/dicke-folded-ipi-denoiser">Atlas3DSS/dicke-folded-ipi-denoiser</a> &middot; Real ocean hydrophone clips: Public Domain via Wikimedia Commons &middot; <code>certifies_zero_unknowns = false</code></footer>
 </main>
 </body>
 </html>

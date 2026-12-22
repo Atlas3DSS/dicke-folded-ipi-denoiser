@@ -1,0 +1,22 @@
+[
+  {
+    "file": "data/real_ocean_public_domain/wikimedia_sperm_whale_buoy_8s.wav",
+    "source_title": "File:Sperm_Whale_Buoy_Recording.ogg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Sperm_Whale_Buoy_Recording.ogg",
+    "license": "Public domain",
+    "original_ogg_sha256": "bcf060e8d58fd822159afa8c51511d6c0719893bbb3cb4e9db148f2880d5e231",
+    "slice_start_sec": 4.0,
+    "slice_dur_sec": 8.0,
+    "wav_sha256": "15f1c5cedee221d982a0b81b682610f4ed1f4b2dc2c63d8dfc85369a179d44fe"
+  },
+  {
+    "file": "data/real_ocean_public_domain/wikimedia_sperm_whale_normal_8s.wav",
+    "source_title": "File:Sperm_Whale_Normal_Clicks.ogg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Sperm_Whale_Normal_Clicks.ogg",
+    "license": "Public domain",
+    "original_ogg_sha256": "9619ba0e5c17f794fb73fcabaaf13f2a0dac65c1526d3e8999f225905edf2e6c",
+    "slice_start_sec": 5.0,
+    "slice_dur_sec": 8.0,
+    "wav_sha256": "017d9fffc249c616689ec48948458064a60f33a0c762919264d32375714cd5ec"
+  }
+]

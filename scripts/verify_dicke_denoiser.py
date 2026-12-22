@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone S=0 Verifier for Atlas3DSS/dicke-folded-ipi-denoiser."""
+"""Standalone S=0 Verifier for Atlas3DSS/dicke-folded-ipi-denoiser (DFI-T1..DFI-T6)."""
 from __future__ import annotations
 
 import argparse
@@ -42,27 +42,37 @@ def verify_strict_sums() -> int:
 
 def verify_invariants(res: dict) -> None:
     assert res["certifies_zero_unknowns"] is False
-    # DFI-T1..T3: Dicke + Folded-IPI beats BOTH linear clipped boost & universal broadband gate by > +8 dB SI-SNR!
     for key, sub, min_uni_gain in [
         ("DFI_T1_whale_minus12dB", "dicke_folded_ipi", 6.0),
         ("DFI_T2_ant_queen_minus12dB", "dicke_local_queen_fovea", 6.0),
         ("DFI_T3_voice_minus10dB", "dicke_folded_pitch", 1.5),
     ]:
         d = res[key]
-        assert d[sub]["si_snr_db"] > d["linear_clipped_boost"]["si_snr_db"] + 14.0, f"{key} SI-SNR vs linear failed"
-        assert d[sub]["si_snr_db"] > d["universal_broadband_gate"]["si_snr_db"] + min_uni_gain, f"{key} SI-SNR vs universal failed"
+        assert d[sub]["si_snr_db"] > d["linear_clipped_boost"]["si_snr_db"] + 14.0
+        assert d[sub]["si_snr_db"] > d["universal_broadband_gate"]["si_snr_db"] + min_uni_gain
         assert d[sub]["corr_with_clean"] > 0.75 and d[sub]["distortion_ratio"] < d["linear_clipped_boost"]["distortion_ratio"] - 0.50
 
-    # Local vs Foreign Band negative control (Theorem of Generality, Not Universality!)
     t2 = res["DFI_T2_ant_queen_minus12dB"]
     assert t2["dicke_local_queen_fovea"]["corr_with_clean"] > t2["dicke_mismatched_worker_band_ctrl"]["corr_with_clean"] + 0.45
 
-    # DFI-T4 Toggle-OFF = 0.0 & DFI-T5 Pure White Noise Zero-Hallucination
     assert res["DFI_T4_toggle_off"]["toggle_off_exact"] is True and res["DFI_T4_toggle_off"]["toggle_off_max_abs_diff"] == 0.0
+    assert res["DFI_T4_toggle_off"]["blind_toggle_off_exact"] is True
     assert res["DFI_T5_pure_noise_null"]["zero_hallucination_pass"] is True
 
+    # DFI-T6: 100% Blind 3D Ocean Subspace Sieve invariants
+    t6 = res["DFI_T6_blind_3d_ocean_subspace"]
+    assert t6["null_shipping_shrimp_only"]["false_positive_locks"] == 0
+    assert t6["on_axis_whale_minus12dB_blind"]["ipi_lock_rate"] == 1.0
+    assert t6["on_axis_whale_minus12dB_blind"]["zero_overlap_ipi_vs_null"] is True
+    assert t6["on_axis_whale_minus12dB_blind"]["zero_overlap_ici_vs_null"] is True
+    assert t6["on_axis_whale_minus12dB_blind"]["blind_si_snr_db_median"] > t6["on_axis_whale_minus12dB_blind"]["universal_gate_si_snr_db_median"] + 14.0
+    assert t6["severe_offaxis_smeared_blind"]["ipi_score_median_collapsed"] < 0.30
+    assert t6["severe_offaxis_smeared_blind"]["ici_rescue_count_of_10"] >= 6
+    assert t6["real_public_domain_buoy"]["ici_z"] >= 4.0
+    assert t6["real_public_domain_normal_clicks"]["raw_discovered_ici_ms"] is not None
+
     wavs = sorted((ROOT / "docs" / "audio").glob("*.wav"))
-    assert len(wavs) == 7
+    assert len(wavs) == 12
     for wp in wavs:
         with wave.open(str(wp), "rb") as wf:
             assert wf.getframerate() == 44100 and wf.getnchannels() == 1
@@ -77,7 +87,7 @@ def main() -> None:
     res = run_benchmark() if args.recompute else json.loads((ROOT / "results" / "dicke_folded_ipi_results.json").read_text(encoding="utf-8"))
     verify_invariants(res)
     n_sums = verify_strict_sums() if args.strict_sums else 0
-    print(f"VERIFY_DICKE_FOLDED_IPI_OK | tests=DFI-T1..T5 | audio_demos=7/7 | toggle_off=0.0 | strict_sums={n_sums}")
+    print(f"VERIFY_DICKE_FOLDED_IPI_OK | tests=DFI-T1..T6 | audio_demos=12/12 | toggle_off=0.0 | strict_sums={n_sums}")
 
 
 if __name__ == "__main__":

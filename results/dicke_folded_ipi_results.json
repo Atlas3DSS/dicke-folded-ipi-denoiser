@@ -1,5 +1,5 @@
 {
-  "schema_version": "dicke_folded_ipi_denoiser/v1",
+  "schema_version": "dicke_folded_ipi_denoiser/v2",
   "certifies_zero_unknowns": false,
   "seed": 20261222,
   "DFI_T1_whale_minus12dB": {
@@ -103,12 +103,74 @@
   },
   "DFI_T4_toggle_off": {
     "toggle_off_max_abs_diff": 0.0,
-    "toggle_off_exact": true
+    "toggle_off_exact": true,
+    "blind_toggle_off_exact": true
   },
   "DFI_T5_pure_noise_null": {
     "pure_noise_output_rms_ratio": 0.0075,
     "dicke_mean_gate_on_pure_noise": 0.0535,
     "dicke_excess_ratio_on_pure_noise": 1.0383,
     "zero_hallucination_pass": true
+  },
+  "DFI_T6_blind_3d_ocean_subspace": {
+    "n_seeds": 10,
+    "null_shipping_shrimp_only": {
+      "false_positive_locks": 0,
+      "ipi_score_median": 0.204,
+      "ipi_score_max": 0.679,
+      "ici_score_median": 0.372,
+      "ici_score_max": 0.465
+    },
+    "on_axis_whale_minus12dB_blind": {
+      "ipi_lock_rate": 1.0,
+      "ipi_hats_ms": [
+        3.6,
+        3.58,
+        3.6,
+        3.6,
+        3.6,
+        3.6,
+        3.6,
+        3.6,
+        3.6,
+        3.6
+      ],
+      "ipi_score_min": 1.476,
+      "ipi_score_median": 1.717,
+      "ici_score_min": 0.933,
+      "ici_score_median": 1.494,
+      "blind_si_snr_db_median": 2.08,
+      "universal_gate_si_snr_db_median": -14.93,
+      "zero_overlap_ipi_vs_null": true,
+      "zero_overlap_ici_vs_null": true
+    },
+    "severe_offaxis_smeared_blind": {
+      "ipi_score_median_collapsed": 0.121,
+      "ici_score_median": 0.625,
+      "ici_rescue_count_of_10": 7,
+      "blind_si_snr_db_median": 7.5
+    },
+    "real_public_domain_buoy": {
+      "regime": "BLIND_OFFAXIS_WHALE_ICI_SUBSPACE_RESCUED",
+      "rumble_180hz_kurtosis": 3.25,
+      "selected_f_hz": 950.0,
+      "discovered_ici_ms": 648.5,
+      "ici_score": 0.792,
+      "ici_z": 4.96
+    },
+    "real_public_domain_normal_clicks": {
+      "raw_regime": "BLIND_OFFAXIS_WHALE_ICI_SUBSPACE_RESCUED",
+      "raw_selected_f_hz": 7200.0,
+      "raw_discovered_ici_ms": 673.5,
+      "raw_band_ipi_estimates_ms": {
+        "1800": 2.971,
+        "2900": 2.902,
+        "4600": 3.039,
+        "7200": 3.084,
+        "11000": 3.084
+      },
+      "honest_buried_sparse_click_snr_limit_db": -11.49,
+      "honest_buried_sparse_click_locked": false
+    }
   }
 }

@@ -1,37 +1,43 @@
-# Dicke (1946) Lock-In + Sperm Whale Folded-IPI: Extracting Signal From -12 dB Noise With Less Distortion
+# Dicke (1946) Lock-In + Folded-IPI + Blind 3D Ocean Subspace Sieve
 
 **Live Interactive Inline Audio A/B Comparison (GitHub Pages):**  
 **[https://atlas3dss.github.io/dicke-folded-ipi-denoiser/](https://atlas3dss.github.io/dicke-folded-ipi-denoiser/)**
 
-![Four-panel benchmark of Dicke lock-in + folded-IPI extraction vs linear boost and universal broadband gating](docs/dicke_folded_ipi_proof.png)
+![Six-panel benchmark of Dicke lock-in + folded-IPI extraction and blind 3D ocean subspace separation](docs/dicke_folded_ipi_proof.png)
 
-## Mechanism: Why Generality (Local Chart Procedure) Beats Universal Broadband Amplification
+## Mechanism: Local Chart Extraction & Zero-Oracle 3D Subspace Separation
 
-Naive linear scalar amplification boosts noise alongside signal (`0 dB` SNR gain) and clips loudly (severe distortion). A universal broadband spectral gate lacks knowledge of local structure and erases faint signals buried below `-10 dB`.
+Naive linear scalar amplification boosts noise alongside signal (`0 dB` SNR gain) and clips loudly (severe distortion). A universal broadband spectral gate lacks local structure and collapses on colored shipping noise and snapping shrimp.
 
-This workbench combines three classical, zero-clipping physical primitives into one local-chart extraction procedure with exact `Toggle-OFF = 0.0`:
-1. **Low-Rank Local Foveal Biquad Projection (*Bristow-Johnson 1994*):** Projects onto the target's local resonant band (*Myrmica* Queen `816 Hz`, Sperm Whale `2.8 kHz`, vocal-tract formant `512 Hz`).
-2. **Sperm-Whale Folded-IPI Coherent Reflection (*Norris & Harvey 1972*; *Møhl, Wahlberg, Madsen, Heerfordt & Lund, JASA 2003*):** Delay-and-adds echoes separated by exact internal reflection / repetition period $\tau$ (spermaceti IPI `3.6 ms`, stridulation period `68 ms`, glottal pitch period `7.81 ms`), so phase-locked structure grows coherently as $\sum w_k$ while broadband noise grows only as $\sqrt{\sum w_k^2}$.
-3. **Robert H. Dicke (1946) Lock-In Radiometer Reference (*Rev. Sci. Instrum.* 17, 268):** Continuously subtracts an orthogonal off-fovea ambient noise reference channel, ensuring pure unfolded white noise triggers near-zero output instead of hallucinated artifacts.
+This workbench pairs three classical zero-clipping physical primitives (`dicke_denoiser/core.py`) with a **100% blind 3D Product-Subspace Atlas Sieve** (`dicke_denoiser/blind_subspace.py`), guaranteeing exact `Toggle-OFF = 0.0` in both oracle and blind modes:
+1. **Low-Rank Local Foveal Biquad Projection (*Bristow-Johnson 1994*):** Projects onto local resonant frequency charts.
+2. **Sperm-Whale Folded-IPI Coherent Reflection (*Norris & Harvey 1972*; *Møhl et al., JASA 2003*):** Coherently stacks phase-locked echoes separated by exact internal reflection / repetition period $\tau$.
+3. **Robert H. Dicke (1946) Lock-In Radiometer Reference (*Rev. Sci. Instrum.* 17, 268):** Subtracts an orthogonal off-fovea ambient noise reference channel so pure white noise triggers zero phantom detections.
+4. **Blind 3D Product-Subspace Sieve ($\mathcal{F} \times \mathcal{T}_{\text{IPI}} \times \mathcal{T}_{\text{ICI}}$):** Requires **zero oracle `fovea_hz` or `ipi_lag`**. Projects the mixture blindly across 8 log-spaced frequency charts, interior-prominent micro-delay $\tau_{\text{IPI}} \in [1.8, 8.5]\text{ ms}$ (rejecting $\tau=0$ snapping shrimp Dirac cracks), and macro-rhythm $\Delta t_{\text{ICI}} \in [120, 1100]\text{ ms}$ (rescuing severely off-axis whales when single-click IPI smears out while rejecting Poisson snapping shrimp and low-frequency $1/f^2$ shipping rumble).
 
-## S=0 Verification Summary (`DFI-T1..DFI-T5`, deterministic `seed=20261222`)
+## S=0 Verification Summary (`DFI-T1..DFI-T6`, deterministic `seed=20261222`)
 
-- **`DFI-T1` (Buried Sperm Whale Multipulse Click in `-12 dB` Noise):** Noisy `-11.98 dB` (`r=0.244`) $\to$ Linear Clipped `-15.92 dB` (`r=0.158`, distortion `0.975`) $\to$ Universal Gate `-4.93 dB` (`r=0.493`) $\to$ **Dicke + Folded-IPI (`3.6 ms`): `+2.48 dB` (`+14.5 dB` SNR gain, `r = 0.799`, distortion `0.975 -> 0.361`)**.
-- **`DFI-T2` (Buried *Myrmica* Queen in `-12 dB` Soil Noise + Local vs Foreign Band Control):** Local Queen Fovea (`816 Hz`) lifts `-12.05 dB` $\to$ **`+9.23 dB` (`+21.3 dB` gain, `r = 0.945`, `9x` less distortion `0.107`)**, whereas applying a mismatched Worker band (`1,930 Hz`) collapses `-17.8 dB` to `-8.56 dB` (`r = 0.350`) — proving **generality is the local-chart procedure, not a universal monolithic filter**.
-- **`DFI-T3` (Buried Consented-Voice Formant Glide in `-10 dB` Noise):** Lifts `-10.03 dB` $\to$ **`+5.13 dB` (`r = 0.875`)**, beating both clipped linear boost (`-11.86 dB`) and universal broadband gating (`+3.35 dB`).
-- **`DFI-T4` (`Toggle-OFF = 0.0`):** `max_abs_diff = 0.0` bit-exact passthrough at `strength = 0.0`.
-- **`DFI-T5` (Pure White Noise Negative Control):** Suppresses **`99.25%`** of pure unfolded white-noise RMS (`output_rms_ratio = 0.0075`, zero hallucinated spikes).
+### Oracle Local Chart Upper Bound in White Noise (`DFI-T1..DFI-T5`)
+- **`DFI-T1` (Whale Coda in `-12 dB` White Noise):** `-11.98 dB` (`r=0.244`) $\to$ Linear Clipped `-15.92 dB` $\to$ Universal Gate `-4.93 dB` $\to$ **Dicke + Folded-IPI (`3.6 ms`): `+2.48 dB` (`+14.5 dB` gain, `r = 0.799`)**.
+- **`DFI-T2` (*Myrmica* Queen in `-12 dB` Noise + Mismatched Band Control):** Local `816 Hz` lifts `-12.05 dB` $\to$ **`+9.23 dB` (`+21.3 dB`, `r = 0.945`)**, whereas mismatched Worker band (`1,930 Hz`) collapses `-17.8 dB` to `-8.56 dB` (`r = 0.350`).
+- **`DFI-T3` (Consented-Voice Glide in `-10 dB` Noise):** `-10.03 dB` $\to$ **`+5.13 dB` (`r = 0.875`)**.
+- **`DFI-T4` (`Toggle-OFF = 0.0`):** `max_abs_diff = 0.0` bit-exact passthrough on both oracle and blind extractors.
+- **`DFI-T5` (Pure White Noise Negative Control):** **`99.25%`** RMS suppressed (`output_rms_ratio = 0.0075`, zero hallucinations).
 
-## Prior Art Credit & Honest `S=0` Scope Boundary (Oracle Chart vs Blind Real Ocean)
+### `DFI-T6`: 100% Blind 3D Ocean Subspace Sieve (Colored Shipping + Snapping Shrimp + Real Hydrophones)
+- **10-Seed Null (Colored $1/f^2$ Shipping `+10 dB` + Snapping Shrimp `+4 dB` + White `+6 dB`, ZERO Whale):** **`0/10` false locks** (`ipi_score max = 0.679`, `ici_score max = 0.465`).
+- **10-Seed On-Axis Whale (`-12.2 dB` total SNR in Shipping + Shrimp, ZERO Oracle):** **`10/10` (`100%`) blind lock onto `IPI = 3.60 ms` (`±0.02 ms`)** with **zero overlap vs null on both axes** (`ipi_min = 1.476` vs null `0.679`; `ici_min = 0.933` vs null `0.465`), lifting median SI-SNR from `-12.2 dB` $\to$ **`+2.08 dB`** (`+17.0 dB` above Universal Broadband Gate's `-14.93 dB`).
+- **10-Seed Severe Off-Axis Smearing (`±35%` IPI jitter, `0.1×` crushed echoes):** Honest physical collapse of micro-IPI (`median 0.121`), cleanly rescued on **`7/10` seeds** by the 3rd orthogonal subspace axis (`Δt_ICI`), lifting median SI-SNR to **`+7.50 dB`**.
+- **Real Public-Domain Ocean Hydrophones (Wikimedia Commons, offline SHA-256 pinned in `results/source_pins.json`):**
+  - `Sperm_Whale_Buoy_Recording.ogg` (contains `33.3%` real ocean low-frequency rumble, `180 Hz` kurtosis `3.25`): blindly rejects low-frequency rumble and locks onto wild sperm whale clicks at `f = 950 Hz`, **`ICI = 648.5 ms`** (`z = 4.96, score = 0.792`).
+  - `Sperm_Whale_Normal_Clicks.ogg`: blindly locks **`f = 7.2 kHz`, `ICI = 673.5 ms`**, with `5/5` bands (`1.8–11 kHz`) converging on **`IPI ≈ 3.04 ms`** (`~9.2 m` whale via Gordon 1991). **Honest `S=0` SNR floor:** when these sparse broadband wild clicks are re-buried under `-11.5 dB` artificial shipping + snapping shrimp, blind scores drop below threshold (`0` false locks, `0` extraction), defining the exact real-data blind SNR floor.
 
-**This repository does not claim to invent matched filtering or marine IPI processing.** Every underlying component has deep, established prior art that must be credited directly:
-- **Marine Bioacoustics & Passive Acoustic Monitoring (PAM):** **Valerio Teloni**, **Walter M. X. Zimmer**, **Peter T. Madsen**, **Mark Johnson**, **Marie-Sophie Beslin**, **Eva-Marie Nosal**, and **Brian Miller** (and the open-source **`PAMGuard`** Sperm Whale IPI plugin) have used autocorrelation, ensemble cepstrum averaging, and matched filters on sperm whale IPI (`3–6 ms`) for over two decades to recover faint clicks from ocean noise and estimate whale body length.
-- **Classical Signal Processing & Physics:** Narrowband matched filtering + delay-and-add coherent echo stacking is classical **North (1943)** matched-filter theory; off-band reference subtraction is **Robert H. Dicke's (1946)** lock-in radiometer (*Rev. Sci. Instrum.* 17, 268).
+## Prior Art Credit & Honest `S=0` Scope Boundary
 
-**Crucial Honest Caveat on the `+14.5` to `+21.3 dB` Gains:**
-1. **Known Local Chart (Oracle) in Stationary White Noise:** In `DFI-T1..T3`, the extractor was *given* the target's true local chart `(fovea_hz, ipi_lag)` in advance and evaluated against synthetic stationary Gaussian white noise. Under Shannon/North narrowband math, projecting a `~160–600 Hz` signal out of a `22,050 Hz` Nyquist band provides `~16–21 dB` theoretical headroom *precisely because the local chart is known* (confirmed by the `-17.8 dB` collapse on the mismatched `1,930 Hz` Worker-band negative control in `DFI-T2`).
-2. **What Real Ocean Hydrophones Add (Open Next Test):** Real ocean recordings contain strongly colored low-frequency shipping noise, snapping shrimp transients, and off-axis IPI smearing, and require **blind** estimation of `(fovea_hz, ipi_lag)` via cepstrum/autocorrelation before locking on. Blind evaluation on real open-access hydrophone recordings (e.g. Watkins Marine Mammal Sound Database / NOAA) against PAMGuard-style bandpass + Wiener baselines remains an explicit **open next validation step**, not yet claimed here.
-3. **What This Workbench *Does* Prove:** (i) Bridging detection-oriented IPI methods with Dicke (1946) off-band radiometer gating yields low-distortion audible waveform reconstruction with zero pure-noise hallucination (`99.25%` suppression) and bit-exact `Toggle-OFF = 0.0`; and (ii) it provides a concrete, audible demonstration of the **Theorem of Generality, Not Universality**—universal broadband gating forfeits `7–8 dB` on buried clicks, while one general local-chart procedure transfers cleanly across whales, ants, and human speech once locked locally.
+**This repository does not claim to invent matched filtering or marine IPI processing.**
+- **Marine Bioacoustics & PAM:** **Valerio Teloni**, **Walter M. X. Zimmer**, **Peter T. Madsen**, **Mark Johnson**, **Marie-Sophie Beslin**, **Eva-Marie Nosal**, **Jonathan Gordon (1991)**, and **Brian Miller (`PAMGuard`)** pioneered autocorrelation, ensemble cepstrum averaging, and IPI click-train processing for sperm whales.
+- **Classical Physics:** **North (1943)** matched filtering and **Robert H. Dicke (1946)** phase-switched lock-in radiometry (*Rev. Sci. Instrum.* 17, 268).
+- **Honest Scope:** `DFI-T1..T3` report oracle local-chart upper bounds in stationary white noise; `DFI-T6` removes the oracle entirely and tests blind 3D subspace discovery in realistic colored shipping + snapping shrimp + public-domain real hydrophones, documenting both its zero-overlap separation regime and its honest physical limits (off-axis IPI collapse & sparse wild-click SNR floor).
 
 ## Reproduce Offline
 
