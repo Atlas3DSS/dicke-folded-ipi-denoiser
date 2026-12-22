@@ -29,6 +29,9 @@
 </header>
 <main>
   <h2>1. Four-Panel S=0 Benchmark (DFI-T1 through DFI-T5)</h2>
+  <p style="background:#eef4f3;border-left:4px solid #188e80;padding:12px 16px;border-radius:6px;font-size:0.9rem;">
+    <strong>Prior Art &amp; Honest S=0 Scope Caveat:</strong> Marine bioacousticians (Teloni, Zimmer, Madsen, Johnson, Beslin, Nosal, Miller / <code>PAMGuard</code>) have used IPI cepstrum, autocorrelation, and matched filters (North 1943) on sperm whale clicks for 20+ years; Dicke (1946) invented lock-in reference switching for radio astronomy. In this synthetic benchmark, the local chart <code>(fovea_hz, ipi_lag)</code> is <strong>known in advance</strong> in stationary Gaussian white noise (explaining the +14.5 to +21.3 dB headroom and the &minus;17.8 dB collapse when using the wrong local band). Blind automatic chart discovery on real colored-noise ocean hydrophone recordings remains an explicit open next test.
+  </p>
   <img src="dicke_folded_ipi_proof.png" alt="Dicke Lock-In + Folded-IPI benchmark results">
 
   <h2>2. Listen Inline: Buried in -12 dB Noise vs Extracted</h2>
