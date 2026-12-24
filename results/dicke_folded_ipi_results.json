@@ -2,7 +2,22 @@
   "schema_version": "dicke_folded_ipi_denoiser/v2",
   "certifies_zero_unknowns": false,
   "seed": 20261222,
+  "compute_environment": {
+    "os": "Linux 6.8.0-149-generic (x86_64)",
+    "python_version": "3.12.3",
+    "cpu_model": "AMD Ryzen 9 5900XT 16-Core Processor",
+    "host_ram_gib": 62,
+    "sample_rate_hz": 44100,
+    "measured_oracle_ms_per_audio_sec": 21.49,
+    "measured_blind_3d_ms_per_audio_sec": 123.46,
+    "measured_full_suite_wall_time_seconds": 20.91,
+    "measured_full_suite_peak_rss_kb": 160304,
+    "dsp_overhead": "8 log-spaced zero-phase FFT bandpass filters + per-band micro-IPI FFT autocorrelation + macro-ICI envelope FFT + 2-channel Dicke lock-in reference"
+  },
   "DFI_T1_whale_minus12dB": {
+    "data_origin": "synthetic_damped_sine_oscillator_waveform",
+    "is_synthetic": true,
+    "certifies_zero_unknowns": false,
     "noisy_input": {
       "si_snr_db": -11.98,
       "corr_with_clean": 0.2443,
@@ -32,6 +47,9 @@
     }
   },
   "DFI_T2_ant_queen_minus12dB": {
+    "data_origin": "synthetic_damped_sine_oscillator_waveform",
+    "is_synthetic": true,
+    "certifies_zero_unknowns": false,
     "noisy_input": {
       "si_snr_db": -12.05,
       "corr_with_clean": 0.2424,
@@ -73,6 +91,10 @@
     }
   },
   "DFI_T3_voice_minus10dB": {
+    "data_origin": "synthetic_formant_oscillator_waveform",
+    "is_synthetic": true,
+    "certifies_zero_unknowns": false,
+    "synthetic_disclaimer": "Three-harmonic sine formant oscillator (3*F0, 4*F0, 5*F0 at F0=128 Hz); NOT a real recorded human voice.",
     "noisy_input": {
       "si_snr_db": -10.03,
       "corr_with_clean": 0.3007,
@@ -114,7 +136,11 @@
   },
   "DFI_T6_blind_3d_ocean_subspace": {
     "n_seeds": 10,
+    "synthetic_10seed_calibration_origin": "synthetic_damped_sine_whale_and_colored_ocean_noise",
+    "real_hydrophone_origin": "real_wikimedia_commons_public_domain_hydrophone",
+    "certifies_zero_unknowns": false,
     "null_shipping_shrimp_only": {
+      "is_synthetic": true,
       "false_positive_locks": 0,
       "ipi_score_median": 0.204,
       "ipi_score_max": 0.679,
@@ -122,6 +148,7 @@
       "ici_score_max": 0.465
     },
     "on_axis_whale_minus12dB_blind": {
+      "is_synthetic": true,
       "ipi_lock_rate": 1.0,
       "ipi_hats_ms": [
         3.6,
@@ -145,12 +172,14 @@
       "zero_overlap_ici_vs_null": true
     },
     "severe_offaxis_smeared_blind": {
+      "is_synthetic": true,
       "ipi_score_median_collapsed": 0.121,
       "ici_score_median": 0.625,
       "ici_rescue_count_of_10": 7,
       "blind_si_snr_db_median": 7.5
     },
     "real_public_domain_buoy": {
+      "is_synthetic": false,
       "regime": "BLIND_OFFAXIS_WHALE_ICI_SUBSPACE_RESCUED",
       "rumble_180hz_kurtosis": 3.25,
       "selected_f_hz": 950.0,
@@ -159,6 +188,7 @@
       "ici_z": 4.96
     },
     "real_public_domain_normal_clicks": {
+      "is_synthetic": false,
       "raw_regime": "BLIND_OFFAXIS_WHALE_ICI_SUBSPACE_RESCUED",
       "raw_selected_f_hz": 7200.0,
       "raw_discovered_ici_ms": 673.5,

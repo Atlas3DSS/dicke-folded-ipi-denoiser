@@ -42,12 +42,14 @@ def verify_strict_sums() -> int:
 
 def verify_invariants(res: dict) -> None:
     assert res["certifies_zero_unknowns"] is False
+    assert "compute_environment" in res
     for key, sub, min_uni_gain in [
         ("DFI_T1_whale_minus12dB", "dicke_folded_ipi", 6.0),
         ("DFI_T2_ant_queen_minus12dB", "dicke_local_queen_fovea", 6.0),
         ("DFI_T3_voice_minus10dB", "dicke_folded_pitch", 1.5),
     ]:
         d = res[key]
+        assert d["is_synthetic"] is True and d["certifies_zero_unknowns"] is False
         assert d[sub]["si_snr_db"] > d["linear_clipped_boost"]["si_snr_db"] + 14.0
         assert d[sub]["si_snr_db"] > d["universal_broadband_gate"]["si_snr_db"] + min_uni_gain
         assert d[sub]["corr_with_clean"] > 0.75 and d[sub]["distortion_ratio"] < d["linear_clipped_boost"]["distortion_ratio"] - 0.50
