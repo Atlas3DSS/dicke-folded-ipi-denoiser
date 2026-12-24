@@ -32,10 +32,17 @@ import numpy as np
 SR = 44100
 
 
-def biquad_mag_response(freqs: np.ndarray, f0: float, q: float, gain_db: float = 0.0, kind: str = "bandpass") -> np.ndarray:
-    """Exact |H(e^{jw})| magnitude response of 2nd-order Bristow-Johnson (1994) biquad."""
-    w = 2.0 * np.pi * freqs / SR
-    w0 = 2.0 * np.pi * max(min(f0, SR * 0.45), 20.0) / SR
+def _biquad_mag_response_z(
+    z1: np.ndarray,
+    z2: np.ndarray,
+    f0: float,
+    q: float,
+    gain_db: float = 0.0,
+    kind: str = "bandpass",
+    sr: int = SR,
+) -> np.ndarray:
+    """Exact |H(e^{jw})| magnitude response of 2nd-order Bristow-Johnson (1994) biquad from precomputed z^-1, z^-2."""
+    w0 = 2.0 * np.pi * max(min(f0, sr * 0.45), 20.0) / sr
     c0, s0 = math.cos(w0), math.sin(w0)
     alpha = s0 / (2.0 * max(q, 0.25))
     A = 10.0 ** (gain_db / 40.0)
@@ -52,10 +59,48 @@ def biquad_mag_response(freqs: np.ndarray, f0: float, q: float, gain_db: float =
     else:
         raise ValueError(kind)
 
-    z1 = np.exp(-1j * w)
-    z2 = z1 * z1
     H = (b0 + b1 * z1 + b2 * z2) / (a0 + a1 * z1 + a2 * z2 + 1e-12)
     return np.abs(H).astype(np.float64)
+
+
+def biquad_mag_response(freqs: np.ndarray, f0: float, q: float, gain_db: float = 0.0, kind: str = "bandpass") -> np.ndarray:
+    """Exact |H(e^{jw})| magnitude response of 2nd-order Bristow-Johnson (1994) biquad."""
+    w = 2.0 * np.pi * freqs / SR
+    z1 = np.exp(-1j * w)
+    z2 = z1 * z1
+    return _biquad_mag_response_z(z1, z2, f0, q, gain_db=gain_db, kind=kind, sr=SR)
+
+
+def _prepare_fovea_fft(x: np.ndarray, sr: int = SR) -> Tuple[int, int, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Compute shared forward rfft and unit-circle phasors once for multi-band / Signal+Ref projections."""
+    arr = np.asarray(x, dtype=np.float64).reshape(-1)
+    n = len(arr)
+    n_fft = max(4096, 1 << (n + 512 - 1).bit_length())
+    freqs = np.fft.rfftfreq(n_fft, d=1.0 / sr)
+    w = 2.0 * np.pi * freqs / SR
+    z1 = np.exp(-1j * w)
+    z2 = z1 * z1
+    X_fft = np.fft.rfft(arr, n=n_fft)
+    return n, n_fft, X_fft, freqs, z1, z2
+
+
+def _project_fovea_from_fft(
+    n: int,
+    n_fft: int,
+    X_fft: np.ndarray,
+    z1: np.ndarray,
+    z2: np.ndarray,
+    center_hz: float,
+    q: float = 2.5,
+    harmonics: int = 1,
+    sr: int = SR,
+) -> np.ndarray:
+    H = np.zeros(len(z1), dtype=np.float64)
+    for h in range(1, max(1, harmonics) + 1):
+        fh = center_hz * h
+        if fh < sr * 0.45:
+            H = np.maximum(H, (1.0 / (h ** 0.35)) * _biquad_mag_response_z(z1, z2, fh, q * math.sqrt(h), 0.0, "bandpass", sr=SR))
+    return np.fft.irfft(X_fft * H, n=n_fft)[:n]
 
 
 def apply_local_fovea_projection(
@@ -66,17 +111,23 @@ def apply_local_fovea_projection(
     sr: int = SR,
 ) -> np.ndarray:
     """Zero-phase FFT projection onto the local low-rank resonant fovea (and optional overtones)."""
-    arr = np.asarray(x, dtype=np.float64).reshape(-1)
-    n = len(arr)
-    n_fft = max(4096, 1 << (n + 512 - 1).bit_length())
-    freqs = np.fft.rfftfreq(n_fft, d=1.0 / sr)
-    H = np.zeros_like(freqs)
-    for h in range(1, max(1, harmonics) + 1):
-        fh = center_hz * h
-        if fh < sr * 0.45:
-            H = np.maximum(H, (1.0 / (h ** 0.35)) * biquad_mag_response(freqs, fh, q * math.sqrt(h), 0.0, "bandpass"))
-    y = np.fft.irfft(np.fft.rfft(arr, n=n_fft) * H, n=n_fft)[:n]
-    return y
+    n, n_fft, X_fft, _freqs, z1, z2 = _prepare_fovea_fft(x, sr=sr)
+    return _project_fovea_from_fft(n, n_fft, X_fft, z1, z2, center_hz, q=q, harmonics=harmonics, sr=sr)
+
+
+def apply_local_fovea_bank(
+    x: np.ndarray,
+    centers_hz: List[float],
+    q: float = 2.2,
+    harmonics: int = 1,
+    sr: int = SR,
+) -> List[np.ndarray]:
+    """Zero-phase multi-band FFT filterbank sharing one forward rfft and one unit-circle phasor table."""
+    n, n_fft, X_fft, _freqs, z1, z2 = _prepare_fovea_fft(x, sr=sr)
+    return [
+        _project_fovea_from_fft(n, n_fft, X_fft, z1, z2, f0, q=q, harmonics=harmonics, sr=sr)
+        for f0 in centers_hz
+    ]
 
 
 def apply_folded_ipi_comb(
@@ -133,22 +184,18 @@ def dicke_lockin_extract(
     if st == 0.0:
         return x.astype(np.float32).copy(), {"toggle_off": 0.0, "dicke_excess_ratio": 0.0}
 
-    # Step 1: Local foveal resonant projection (Signal band S)
-    s_band = apply_local_fovea_projection(x, fovea_hz, q=fovea_q, harmonics=harmonics, sr=sr)
+    # Step 1 & 3 (shared forward rfft + phasors): Signal band S and orthogonal Dicke Reference channel R
+    ref_hz = fovea_hz * 2.65 if fovea_hz * 2.65 < sr * 0.40 else fovea_hz * 0.38
+    n_x, n_fft, X_fft, _freqs, z1, z2 = _prepare_fovea_fft(x, sr=sr)
+    s_band = _project_fovea_from_fft(n_x, n_fft, X_fft, z1, z2, fovea_hz, q=fovea_q, harmonics=harmonics, sr=sr)
+    r_band = _project_fovea_from_fft(n_x, n_fft, X_fft, z1, z2, ref_hz, q=fovea_q, harmonics=1, sr=sr)
 
-    # Step 2: Folded-IPI coherent summation (if period/IPI specified)
+    # Step 2: Folded-IPI coherent summation on both Signal and matched Reference channels
     if ipi_lag_sec is not None and ipi_lag_sec > 0:
         s_fold = apply_folded_ipi_comb(s_band, ipi_lag_sec, weights=ipi_weights, sr=sr)
-    else:
-        s_fold = s_band
-
-    # Step 3: Dicke (1946) orthogonal reference channel (estimates ambient noise floor in real time!)
-    ref_hz = fovea_hz * 2.65 if fovea_hz * 2.65 < sr * 0.40 else fovea_hz * 0.38
-    r_band = apply_local_fovea_projection(x, ref_hz, q=fovea_q, harmonics=1, sr=sr)
-    # Match coherent noise-variance scaling of folded signal channel for exact calibration!
-    if ipi_lag_sec is not None and ipi_lag_sec > 0:
         r_fold = apply_folded_ipi_comb(r_band, ipi_lag_sec, weights=ipi_weights, sr=sr)
     else:
+        s_fold = s_band
         r_fold = r_band
 
     # Smooth Dicke radiometer envelope (25 ms Hann window, zero clicks!)

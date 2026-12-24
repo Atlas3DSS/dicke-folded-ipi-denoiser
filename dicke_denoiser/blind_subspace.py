@@ -22,24 +22,26 @@ from typing import Dict, List, Tuple
 
 import numpy as np
 
-from .core import SR, apply_local_fovea_projection, dicke_lockin_extract
+from .core import SR, apply_local_fovea_bank, apply_local_fovea_projection, dicke_lockin_extract
 
 SUBSPACE_BANDS_HZ = [180.0, 420.0, 950.0, 1800.0, 2900.0, 4600.0, 7200.0, 11000.0]
 
 
 def analytic_envelope(x: np.ndarray) -> np.ndarray:
-    """Exact FFT Hilbert analytic envelope |x + i H(x)|."""
+    """Exact FFT Hilbert analytic envelope |x + i H(x)| using real-input rfft (half forward FFT cost)."""
     n = len(x)
     n_fft = 1 << (n - 1).bit_length()
-    Xf = np.fft.fft(x, n=n_fft)
-    h = np.zeros(n_fft, dtype=np.float64)
-    h[0] = 1.0
+    Xr = np.fft.rfft(x, n=n_fft)
+    Z = np.zeros(n_fft, dtype=np.complex128)
+    Z[0] = Xr[0]
     if n_fft % 2 == 0:
-        h[n_fft // 2] = 1.0
-        h[1 : n_fft // 2] = 2.0
+        half = n_fft // 2
+        Z[1:half] = 2.0 * Xr[1:half]
+        Z[half] = Xr[half]
     else:
-        h[1 : (n_fft + 1) // 2] = 2.0
-    return np.abs(np.fft.ifft(Xf * h, n=n_fft)[:n])
+        half = (n_fft + 1) // 2
+        Z[1:half] = 2.0 * Xr[1:half]
+    return np.abs(np.fft.ifft(Z, n=n_fft)[:n])
 
 
 def normalized_autocorr(x: np.ndarray, max_lag: int) -> np.ndarray:
@@ -52,20 +54,21 @@ def normalized_autocorr(x: np.ndarray, max_lag: int) -> np.ndarray:
 
 
 def find_interior_prominent_peak(seg: np.ndarray, min_half_width: int = 4) -> Tuple[int, float, float]:
-    """Return (idx, peak_val, prominence) for the highest true interior local maximum (rejecting tau=0 shoulder)."""
+    """Return (idx, peak_val, prominence) for the highest true interior local maximum in O(m) via prefix/suffix mins."""
     m = len(seg)
     if m < 2 * min_half_width + 3:
         return -1, 0.0, 0.0
+    prefix_min = np.minimum.accumulate(seg)
+    suffix_min = np.minimum.accumulate(seg[::-1])[::-1]
+    mid = seg[min_half_width : m - min_half_width]
+    cand_rel = np.flatnonzero((mid > seg[min_half_width - 1 : m - min_half_width - 1]) & (mid >= seg[min_half_width + 1 : m - min_half_width + 1]))
     best_i, best_val, best_prom = -1, 0.0, 0.0
-    for i in range(min_half_width, m - min_half_width):
+    for rel in cand_rel:
+        i = int(rel) + min_half_width
         v = float(seg[i])
-        if v <= float(seg[i - 1]) or v < float(seg[i + 1]):
-            continue
         if v < float(np.max(seg[i - min_half_width : i + min_half_width + 1])) - 1e-12:
             continue
-        left_min = float(np.min(seg[:i]))
-        right_min = float(np.min(seg[i + 1 :]))
-        prom = v - max(left_min, right_min)
+        prom = v - max(float(prefix_min[i - 1]), float(suffix_min[i + 1]))
         if prom > best_prom:
             best_i, best_val, best_prom = i, v, prom
     return best_i, best_val, best_prom
@@ -97,7 +100,7 @@ def blind_subspace_scan(
     ici_lag_min = max(2, int(round((ici_min_ms * 1e-3 * sr) / hop)))
     ici_lag_max = min((n // hop) // 2, int(round((ici_max_ms * 1e-3 * sr) / hop)))
 
-    band_signals = [apply_local_fovea_projection(arr, f0, q=2.2, harmonics=1, sr=sr) for f0 in bands_hz]
+    band_signals = apply_local_fovea_bank(arr, bands_hz, q=2.2, harmonics=1, sr=sr)
     tot_pow = sum(float(np.mean(y * y)) for y in band_signals) + 1e-18
 
     band_reports = []

@@ -28,7 +28,6 @@ from pathlib import Path
 from typing import Dict
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -412,6 +411,7 @@ def run_benchmark() -> Dict[str, object]:
 
 
 def load_font(sz: int, bold: bool = False):
+    from PIL import ImageFont
     for p in (
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
         "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
@@ -422,6 +422,7 @@ def load_font(sz: int, bold: bool = False):
 
 
 def render_proof_png(res: Dict[str, object]) -> None:
+    from PIL import Image, ImageDraw
     W, H = 1600, 1260
     BG, CARD, BORDER, INK, MUTED, GRID = (248, 246, 240), (255, 255, 255), (210, 206, 198), (26, 30, 38), (95, 102, 114), (232, 230, 224)
     C_SLATE, C_RED, C_AMBER, C_TEAL, C_BLUE, C_PURP = (130, 138, 148), (196, 58, 48), (212, 134, 24), (24, 142, 128), (33, 102, 172), (118, 72, 168)

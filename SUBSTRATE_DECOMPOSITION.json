@@ -1,0 +1,118 @@
+{
+  "schema": "atlas_substrate_decomposition/v1",
+  "repo": "dicke-folded-ipi-denoiser",
+  "checkpoint_t1_sha": "aa9c5bb",
+  "status": "DECOMPOSED_MONOTONIC_PUSHDOWN",
+  "certifies_zero_unknowns": false,
+  "toggle_off_exact_zero": true,
+  "neural_residual_params": 0,
+  "substrate_summary": {
+    "T0_VL_EXACT": {
+      "count": 4,
+      "role": "Exact SHA-256 sum verifier, hygiene linter, Toggle-OFF=0.0 identity bypass, and pinned static band/seed constants"
+    },
+    "T1_NGRAM_LUT": {
+      "count": 1,
+      "role": "Static 8-band log-spaced subspace frequency lookup table SUBSPACE_BANDS_HZ and shared unit-circle phasor table (z^-1, z^-2)"
+    },
+    "T2_LOW_LEVEL_KERNEL": {
+      "count": 29,
+      "role": "Pure NumPy/stdlib DSP kernels (shared-FFT biquad filterbank, real-rfft Hilbert envelope, O(m) prefix/suffix prominence detector, folded-IPI comb, Dicke lock-in gate, synthetic ocean generators, WAV I/O, lazy-PIL renderer)"
+    },
+    "T3_MINIMAL_NEURAL_RESIDUAL": {
+      "count": 0,
+      "role": "None required; classical T0+T1+T2 physics/DSP achieves 10/10 blind lock and +17.0 dB SI-SNR over universal gate with 0 neural weights"
+    }
+  },
+  "pushdowns_executed_t1_to_t2": [
+    {
+      "id": "DFI-P1",
+      "target": "dicke_denoiser/core.py + dicke_denoiser/blind_subspace.py",
+      "action": "Shared single forward rfft(arr, n_fft) and unit-circle phasor table (z1, z2) across all 8 blind_subspace_scan bands (apply_local_fovea_bank) and across Signal+Reference channels in dicke_lockin_extract, eliminating 7 redundant 262,144-pt FFTs + 7 trig passes per 4s clip.",
+      "measured_delta": "blind_ms_per_audio_s: 146.55 -> 106.62 (-27.2%); full --recompute wall: 20.91 s -> 15.81 s (-24.4%); bit-exact 0-ULP parity on all 12 WAVs and results JSON."
+    },
+    {
+      "id": "DFI-P2",
+      "target": "dicke_denoiser/blind_subspace.py::analytic_envelope",
+      "action": "Replaced full complex np.fft.fft(x) with real-input np.fft.rfft(x) zero-padded analytic spectrum, halving forward FFT work and complex buffer footprint.",
+      "measured_delta": "Process peak RSS on blind 4s clip: 356.70 MiB -> 90.84 MiB (-74.5%); 0-ULP parity on all benchmark outputs."
+    },
+    {
+      "id": "DFI-P3",
+      "target": "dicke_denoiser/blind_subspace.py::find_interior_prominent_peak",
+      "action": "Replaced O(m^2) inner np.min slice scans with O(m) exact prefix/suffix np.minimum.accumulate and vectorized local-max prefilter.",
+      "measured_delta": "Asymptotic O(m^2) -> O(m) with bit-exact IEEE-754 parity."
+    },
+    {
+      "id": "DFI-P4",
+      "target": "scripts/run_dicke_benchmark.py",
+      "action": "Deferred PIL (Image, ImageDraw, ImageFont) imports inside load_font/render_proof_png so DSP imports and non-rendering verification avoid eager Pillow RAM overhead.",
+      "measured_delta": "Zero Pillow import cost on DSP/verify fast path."
+    }
+  ],
+  "modules": {
+    "dicke_denoiser/__init__.py": {
+      "tier": "T0_VL_EXACT",
+      "functions": []
+    },
+    "dicke_denoiser/core.py": {
+      "tier": "T2_LOW_LEVEL_KERNEL",
+      "functions": [
+        {"name": "_biquad_mag_response_z", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "O(N_fft) real/complex rational eval over shared phasor LUT"},
+        {"name": "biquad_mag_response", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "O(N_fft) 2nd-order Bristow-Johnson magnitude response"},
+        {"name": "_prepare_fovea_fft", "tier": "T1_NGRAM_LUT", "cost": "Single O(N_fft log N_fft) rfft + shared unit-circle phasor table"},
+        {"name": "_project_fovea_from_fft", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "O(N_fft log N_fft) irfft projection reusing shared spectrum"},
+        {"name": "apply_local_fovea_projection", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "Single-band zero-phase FFT fovea projection"},
+        {"name": "apply_local_fovea_bank", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "8-band shared-FFT filterbank (1 rfft + 8 irfft)"},
+        {"name": "apply_folded_ipi_comb", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "O(K*N) delay-and-add coherent comb"},
+        {"name": "dicke_lockin_extract", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "T0 exact Toggle-OFF=0.0 bypass + 2-channel shared-FFT Dicke lock-in"},
+        {"name": "linear_boost_baseline", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "O(N) scalar multiply + clip baseline"},
+        {"name": "universal_broadband_gate_baseline", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "O(N log N) broadband spectral subtraction baseline"},
+        {"name": "measure_snr_and_distortion", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "O(N) SI-SNR, Pearson r, and orthogonal distortion ratio"}
+      ]
+    },
+    "dicke_denoiser/blind_subspace.py": {
+      "tier": "T2_LOW_LEVEL_KERNEL",
+      "functions": [
+        {"name": "analytic_envelope", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "O(N log N) real-input rfft Hilbert envelope"},
+        {"name": "normalized_autocorr", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "O(N log N) rfft Wiener-Khinchin autocorrelation"},
+        {"name": "find_interior_prominent_peak", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "O(m) exact prefix/suffix-min interior peak prominence"},
+        {"name": "blind_subspace_scan", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "8-band shared-FFT 3D (f_j x tau_IPI x dt_ICI) subspace sieve"},
+        {"name": "blind_extract_from_subspace", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "T0 exact Toggle-OFF=0.0 bypass + zero-oracle IPI/ICI extraction"},
+        {"name": "make_colored_shipping_noise", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "O(N log N) 1/f^2 colored ocean shipping simulator"},
+        {"name": "make_snapping_shrimp_noise", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "O(N_pops * L_pop) Poisson snapping-shrimp cavitation simulator"}
+      ]
+    },
+    "scripts/run_dicke_benchmark.py": {
+      "tier": "T2_LOW_LEVEL_KERNEL",
+      "functions": [
+        {"name": "save_wav", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "Stdlib wave PCM16 writer"},
+        {"name": "load_wav_mono", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "Stdlib wave PCM16 reader"},
+        {"name": "add_noise_at_snr", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "O(N) calibrated AWGN mixer"},
+        {"name": "make_whale_coda", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "Synthetic damped-sine whale coda generator"},
+        {"name": "make_whale_train", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "Synthetic on/off-axis click train generator"},
+        {"name": "mix_realistic_ocean", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "Colored shipping + shrimp + white mixture generator"},
+        {"name": "make_myrmica_queen_train", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "Synthetic 816 Hz stridulation generator"},
+        {"name": "make_voice_formant_phrase", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "Synthetic 3-harmonic formant oscillator"},
+        {"name": "run_benchmark", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "Deterministic DFI-T1..T6 benchmark harness"},
+        {"name": "load_font", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "Lazy-PIL TrueType font loader"},
+        {"name": "render_proof_png", "tier": "T2_LOW_LEVEL_KERNEL", "cost": "Lazy-PIL 6-panel figure renderer"}
+      ]
+    },
+    "scripts/verify_dicke_denoiser.py": {
+      "tier": "T0_VL_EXACT",
+      "functions": [
+        {"name": "verify_hygiene", "tier": "T0_VL_EXACT", "cost": "Zero-dependency regex leak and token gate"},
+        {"name": "verify_strict_sums", "tier": "T0_VL_EXACT", "cost": "SHA-256 manifest verifier"},
+        {"name": "verify_invariants", "tier": "T0_VL_EXACT", "cost": "Deterministic DFI-T1..T6 gate assertions"},
+        {"name": "main", "tier": "T0_VL_EXACT", "cost": "Standalone S=0 verifier CLI entry point"}
+      ]
+    }
+  },
+  "kill_predicates": [
+    "Any non-zero bit drift on Toggle-OFF (strength == 0.0) in oracle or blind extractors (max_abs_diff != 0.0).",
+    "Any SHA-256 mismatch on the 12 generated WAV demos or results/dicke_folded_ipi_results.json after --recompute.",
+    "Any regression on DFI-T1..DFI-T6 invariants or blind 3D subspace false-positive locks > 0.",
+    "Any FAIL finding from atlas_crap_delta.cli scan --strict-fail."
+  ]
+}
